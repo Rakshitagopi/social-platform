@@ -1,0 +1,179 @@
+{
+  "testObjectives": [
+    "Validate that users can register and create, ensuring required fields are processed correctly.",
+    "Validate user authentication and JWT token issuance.",
+    "Validate retrieval of user profiles and visibility to other users.",
+    "Validate creation of posts with text and optional images.",
+    "Validate retrieval of individual posts.",
+    "Validate that the newsfeed returns posts from followed users in correct order.",
+    "Validate reporting of inappropriate content and proper handling of report data."
+  ],
+  "testCases": [
+    {
+      "testCaseId": "TC-001",
+      "userStoryId": "US-001",
+      "description": "Register a new user with valid data.",
+      "method": "POST",
+      "path": "/api/users/register",
+      "input": {
+        "username": "testuser",
+        "email": "testuser@example.com",
+        "password": "StrongPass!123"
+      },
+      "expectedStatus": 201,
+      "expectedResponse": {
+        "userId": "ObjectId",
+        "username": "testuser",
+        "email": "testuser@example.com"
+      }
+    },
+    {
+      "testCaseId": "TC-002",
+      "userStoryId": "US-001",
+      "description": "Attempt to register with an existing email should fail.",
+      "method": "POST",
+      "path": "/api/users/register",
+      "input": {
+        "username": "anotheruser",
+        "email": "testuser@example.com",
+        "password": "AnotherPass!456"
+      },
+      "expectedStatus": 400,
+      "expectedResponse": {
+        "error": "Email already in use"
+      }
+    },
+    {
+      "testCaseId": "TC-003",
+      "userStoryId": "US-001",
+      "description": "Login with correct credentials returns JWT token.",
+      "method": "POST",
+      "path": "/api/users/login",
+      "input": {
+        "email": "testuser@example.com",
+        "password": "StrongPass!123"
+      },
+      "expectedStatus": 200,
+      "expectedResponse": {
+        "token": "JWT"
+      }
+    },
+    {
+      "testCaseId": "TC-004",
+      "userStoryId": "US-001",
+      "description": "Retrieve a user's profile using a valid userId.",
+      "method": "GET",
+      "path": "/api/users/{userId}",
+      "input": {
+        "userId": "ObjectId_of_testuser"
+      },
+      "expectedStatus": 200,
+      "expectedResponse": {
+        "userId": "ObjectId_of_testuser",
+        "username": "testuser",
+        "email": "testuser@example.com",
+        "profilePictureUrl": "string_or_null",
+        "bio": "string_or_null"
+      }
+    },
+    {
+      "testCaseId": "TC-005",
+      "userStoryId": "US-002",
+      "description": "Create a post with text only.",
+      "method": "POST",
+      "path": "/api/posts",
+      "input": {
+        "text": "My first post!",
+        "imageUrl": null
+      },
+      "expectedStatus": 201,
+      "expectedResponse": {
+        "postId": "ObjectId",
+        "authorId": "ObjectId_of_testuser",
+        "text": "My first post!",
+        "imageUrl": null,
+        "createdAt": "ISO8601_timestamp"
+      }
+    },
+    {
+      "testCaseId": "TC-006",
+      "userStoryId": "US-002",
+      "description": "Create a post with text and an image URL.",
+      "method": "POST",
+      "path": "/api/posts",
+      "input": {
+        "text": "Check out this view!",
+        "imageUrl": "https://example.com/image.jpg"
+      },
+      "expectedStatus": 201,
+      "expectedResponse": {
+        "postId": "ObjectId",
+        "authorId": "ObjectId_of_testuser",
+        "text": "Check out this view!",
+        "imageUrl": "https://example.com/image.jpg",
+        "createdAt": "ISO8601_timestamp"
+      }
+    },
+    {
+      "testCaseId": "TC-007",
+      "userStoryId": "US-002",
+      "description": "Retrieve a specific post by its ID.",
+      "method": "GET",
+      "path": "/api/posts/{postId}",
+      "input": {
+        "postId": "ObjectId_of_recent_post"
+      },
+      "expectedStatus": 200,
+      "expectedResponse": {
+        "postId": "ObjectId_of_recent_post",
+        "authorId": "ObjectId_of_testuser",
+        "text": "any text",
+        "imageUrl": "any url or null",
+        "createdAt": "ISO_8601_timestamp"
+      }
+    },
+    {
+      "testCaseId": "TC-008",
+      "userStoryId": "US-003",
+      "description": "Newsfeed returns posts from users the authenticated user follows.",
+      "method": "GET",
+      "path": "/api/newsfeed",
+      "input": {
+        "Authorization": "Bearer JWT_of_testuser"
+      },
+      "expectedStatus": 200,
+      "expectedResponse": {
+        "posts": [
+          {
+            "postId": "ObjectId",
+            "authorId": "ObjectId_of_followed_user",
+            "text": "string",
+            "imageUrl": "string_or_null",
+            "createdAt": "ISO8601_timestamp"
+          }
+        ],
+        "totalCount": "integer"
+      }
+    },
+    {
+      "testCaseId": "TC-009",
+      "userStoryId": "US-005",
+      "description": "Report a post as inappropriate with a reason.",
+      "method": "POST",
+      "path": "/api/reports",
+      "input": {
+        "postId": "ObjectId_of_inappropriate_post",
+        "reason": "Harassment"
+      },
+      "expectedStatus": 201,
+      "expectedResponse": {
+        "reportId": "ObjectId",
+        "postId": "ObjectId_of_inappropriate_post",
+        "reporterId": "ObjectId_of_testuser",
+        "reason": "Harassment",
+        "status": "Pending",
+        "createdAt": "ISO8601_timestamp"
+      }
+    }
+  ]
+}
